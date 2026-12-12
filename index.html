@@ -8,7 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
-  // TROQUE PELO SEU CONFIG DO FIREBASE
+  // TROQUE PELO SEU CONFIG REAL DO FIREBASE CONSOLE
   const firebaseConfig = {
     apiKey: "SUA_API_KEY",
     authDomain: "SEU_PROJETO.firebaseapp.com",
@@ -23,6 +23,7 @@
   window.createUserWithEmailAndPassword = (auth, e, s) => auth.createUserWithEmailAndPassword(e, s);
   window.signOut = (auth) => auth.signOut();
   window.onAuthStateChanged = (auth, cb) => auth.onAuthStateChanged(cb);
+  window.sendPasswordResetEmail = (auth, email) => auth.sendPasswordResetEmail(email);
 </script>
 </head>
 <body>
@@ -36,7 +37,6 @@
   </div>
 </header>
 
-<!-- ABA 1 - CONTA -->
 <div id="loginBox" class="card">
   <h2>🔐 Entrar</h2>
   <input id="emailInput" type="email" placeholder="Seu e-mail">
@@ -44,8 +44,10 @@
   <div class="row">
     <button class="btn ok" onclick="loginEmail()">Entrar</button>
     <button class="btn sec" onclick="registerEmail()">Criar conta</button>
+    <button class="btn gray small" onclick="forgotPassword()">Esqueci a senha</button>
     <button class="btn sec" onclick="loginGoogle()">Google</button>
   </div>
+  <p class="muted">Primeira vez? Digite e-mail + senha e clique em Criar conta.</p>
 </div>
 
 <div id="userBox" class="card" style="display:none">
@@ -67,10 +69,10 @@
   <button class="tab-btn" data-tab="t6">🔤 Vogal & To Be</button>
   <button class="tab-btn" data-tab="t7">🎯 Exercícios</button>
   <button class="tab-btn" data-tab="t8">📊 Nível</button>
+  <button class="tab-btn" data-tab="t9">✍️ Verbos</button>
 </nav>
 
 <main>
-  <!-- T1 INÍCIO -->
   <section id="t1" class="tab-content active">
     <div class="card">
       <h2>🚀 Comece aqui</h2>
@@ -88,7 +90,6 @@
     </div>
   </section>
 
-  <!-- T2 SALVAS -->
   <section id="t2" class="tab-content">
     <div class="card">
       <h2>⭐ Palavras Salvas</h2>
@@ -101,7 +102,6 @@
     </div>
   </section>
 
-  <!-- T3 TEXTOS -->
   <section id="t3" class="tab-content">
     <div class="card">
       <h2>📖 Textos & Diálogos</h2>
@@ -120,17 +120,14 @@
     </div>
   </section>
 
-  <!-- T4 SRS -->
   <section id="t4" class="tab-content">
     <div class="card">
       <h2>🧠 Revisão Inteligente - SRS</h2>
-      <p class="muted">Premium: revisa na hora certa pra você não esquecer. Grátis: bloqueado.</p>
+      <p class="muted">Premium: revisa na hora certa pra você não esquecer.</p>
       <button class="btn ok" onclick="startSRSReview()">🧠 Começar Revisão</button>
-      <div id="reviewContent2"></div>
     </div>
   </section>
 
-  <!-- T5 AVALIAR -->
   <section id="t5" class="tab-content">
     <div class="card">
       <h2>🎤 Avaliar Pronúncia</h2>
@@ -144,40 +141,45 @@
     </div>
   </section>
 
-  <!-- T6 VOGAL & TO BE -->
   <section id="t6" class="tab-content">
     <div class="card">
       <h2>🔤 Vogal Final & To Be</h2>
-      <p><b>Vogais:</b> A, E, I, O, U - Toda sílaba tem uma vogal!</p>
+      <p><b>Vogais:</b> A, E, I, O, U</p>
       <input id="vowelAnswer" placeholder="Digite uma vogal">
       <button class="btn ok small" onclick="checkVowelExercise()">Verificar</button>
       <hr>
       <p><b>To Be:</b> I <b>am</b>, You <b>are</b>, He/She <b>is</b></p>
-      <p>Ex: I ___ happy. Qual é?</p>
       <input id="toBeAnswer" placeholder="am / is / are">
       <button class="btn ok small" onclick="checkToBe()">Verificar</button>
     </div>
   </section>
 
-  <!-- T7 EXERCÍCIOS -->
   <section id="t7" class="tab-content">
     <div class="card">
       <h2>🎯 Exercícios com suas Salvas</h2>
       <div class="row">
         <button class="btn ok" onclick="startSavedExercise()">🎯 O que significa?</button>
-        <button class="btn sec" onclick="startListeningExercise()">👂 Ditado - Ouça e digite</button>
+        <button class="btn sec" onclick="startListeningExercise()">👂 Ditado</button>
       </div>
       <div id="exerciseBox"></div>
     </div>
   </section>
 
-  <!-- T8 NÍVEL -->
   <section id="t8" class="tab-content">
     <div class="card">
-      <h2>📊 Teste de Nível - A1 → B2</h2>
-      <p class="muted">Descubra seu nível em 5 perguntas.</p>
+      <h2>📊 Teste de Nível - 20 Perguntas</h2>
+      <p class="muted">5 Gramática + 5 Vocabulário + 5 Verbos + 5 Compreensão</p>
       <button class="btn ok" onclick="startLevelTest()">▶️ Começar Teste</button>
       <div id="testBox"></div>
+    </div>
+  </section>
+
+  <section id="t9" class="tab-content">
+    <div class="card">
+      <h2>✍️ Treino de Verbos</h2>
+      <p class="muted">30 exercícios: To Be, Present, Past</p>
+      <button class="btn ok" onclick="startVerbTraining()">▶️ Começar Verbos</button>
+      <div id="verbBox"></div>
     </div>
   </section>
 </main>
