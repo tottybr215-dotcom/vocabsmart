@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VocabSmart - Aprenda Inglês</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+  // TROQUE PELO SEU CONFIG DO FIREBASE
+  const firebaseConfig = {
+    apiKey: "SUA_API_KEY",
+    authDomain: "SEU_PROJETO.firebaseapp.com",
+    projectId: "SEU_PROJETO",
+    appId: "SEU_APP_ID"
+  };
+  firebase.initializeApp(firebaseConfig);
+  window.firebaseAuth = firebase.auth();
+  window.GoogleAuthProvider = firebase.auth.GoogleAuthProvider;
+  window.signInWithPopup = (auth, p) => auth.signInWithPopup(p);
+  window.signInWithEmailAndPassword = (auth, e, s) => auth.signInWithEmailAndPassword(e, s);
+  window.createUserWithEmailAndPassword = (auth, e, s) => auth.createUserWithEmailAndPassword(e, s);
+  window.signOut = (auth) => auth.signOut();
+  window.onAuthStateChanged = (auth, cb) => auth.onAuthStateChanged(cb);
+</script>
+</head>
+<body>
+<header>
+  <h1>📚 VocabSmart</h1>
+  <p class="muted">Aprenda inglês com pronúncia, SRS e Shadowing</p>
+  <div class="device-pill">
+    <span id="licenseBadge" class="badge">Gratuito (100 palavras)</span>
+    <span id="savedCount" class="badge">0 / 100</span>
+    <a class="btn small ok" href="planos.html">💎 Ver Planos</a>
+  </div>
+</header>
+
+<!-- ABA 1 - CONTA -->
+<div id="loginBox" class="card">
+  <h2>🔐 Entrar</h2>
+  <input id="emailInput" type="email" placeholder="Seu e-mail">
+  <input id="passInput" type="password" placeholder="Sua senha">
+  <div class="row">
+    <button class="btn ok" onclick="loginEmail()">Entrar</button>
+    <button class="btn sec" onclick="registerEmail()">Criar conta</button>
+    <button class="btn sec" onclick="loginGoogle()">Google</button>
+  </div>
+</div>
+
+<div id="userBox" class="card" style="display:none">
+  <h2>👋 Olá!</h2>
+  <p><span id="userEmail"></span></p>
+  <div class="row">
+    <button type="button" class="btn sec small" onclick="activatePremiumWithCode()">🔑 Ativar código Premium</button>
+    <button class="btn gray small" onclick="logout()">Sair da Conta</button>
+    <a class="btn small ok" href="planos.html">💎 Assinar Premium</a>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="t1">🏠 Início</button>
+  <button class="tab-btn" data-tab="t2">⭐ Salvas</button>
+  <button class="tab-btn" data-tab="t3">📖 Textos</button>
+  <button class="tab-btn" data-tab="t4">🧠 SRS</button>
+  <button class="tab-btn" data-tab="t5">🎤 Avaliar</button>
+  <button class="tab-btn" data-tab="t6">🔤 Vogal & To Be</button>
+  <button class="tab-btn" data-tab="t7">🎯 Exercícios</button>
+  <button class="tab-btn" data-tab="t8">📊 Nível</button>
+</nav>
+
+<main>
+  <!-- T1 INÍCIO -->
+  <section id="t1" class="tab-content active">
+    <div class="card">
+      <h2>🚀 Comece aqui</h2>
+      <p class="muted">1. Vá em Textos, carregue um texto. 2. Salve palavras. 3. Treine no SRS. 4. Avalie sua pronúncia.</p>
+      <div class="row">
+        <button class="btn ok" onclick="loadRandomText()">📖 Carregar Texto</button>
+        <button class="btn sec" onclick="switchTab('t4')">🧠 Revisão SRS</button>
+        <button class="btn sec" onclick="startShadowing()">🎤 Shadowing</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>💎 Por que Premium?</h2>
+      <p class="muted">Palavras ilimitadas + SRS + Shadowing + Feedback completo por só <b>R$ 9,90/mês</b></p>
+      <a class="btn ok" href="planos.html">Ver Planos →</a>
+    </div>
+  </section>
+
+  <!-- T2 SALVAS -->
+  <section id="t2" class="tab-content">
+    <div class="card">
+      <h2>⭐ Palavras Salvas</h2>
+      <p class="muted"><span id="savedExerciseBadge">0 palavra(s) salva(s)</span></p>
+      <div class="row">
+        <button class="btn sec small" onclick="startSavedExercise()">🎯 Exercício</button>
+        <button class="btn danger small" onclick="clearSaved()">Limpar tudo</button>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+  <!-- T3 TEXTOS -->
+  <section id="t3" class="tab-content">
+    <div class="card">
+      <h2>📖 Textos & Diálogos</h2>
+      <p id="textTitle" class="muted">Carregue um texto para começar</p>
+      <div class="row">
+        <button class="btn ok" onclick="loadRandomText()">📖 Texto Aleatório</button>
+        <label class="muted">Velocidade: <input type="range" id="rateAll" min="0.5" max="1.2" step="0.05" value="0.9"></label>
+      </div>
+      <textarea id="inputText" rows="5" placeholder="Ou cole seu texto em inglês aqui..."></textarea>
+      <div class="row">
+        <button class="btn sec" onclick="speak(document.getElementById('inputText').value, getVoiceRate('rateAll',0.9))">🔊 Ouvir Texto</button>
+        <button class="btn sec" onclick="renderWordsFromText()">🔍 Extrair Palavras</button>
+      </div>
+      <div id="wordList" class="word-grid"></div>
+      <div id="reviewContent"></div>
+    </div>
+  </section>
+
+  <!-- T4 SRS -->
+  <section id="t4" class="tab-content">
+    <div class="card">
+      <h2>🧠 Revisão Inteligente - SRS</h2>
+      <p class="muted">Premium: revisa na hora certa pra você não esquecer. Grátis: bloqueado.</p>
+      <button class="btn ok" onclick="startSRSReview()">🧠 Começar Revisão</button>
+      <div id="reviewContent2"></div>
+    </div>
+  </section>
+
+  <!-- T5 AVALIAR -->
+  <section id="t5" class="tab-content">
+    <div class="card">
+      <h2>🎤 Avaliar Pronúncia</h2>
+      <p class="muted">Cole o texto na Aba 3, depois venha aqui e leia em voz alta.</p>
+      <div class="row">
+        <button class="btn ok" onclick="startGrade()">🎤 Começar Avaliação</button>
+        <button class="btn sec" onclick="evaluateGradeWithSpeech()">🎙️ Avaliar minha fala</button>
+      </div>
+      <div id="gradeBox" class="grade-box"></div>
+      <div id="gradeFeedbackBox" class="card" style="display:none"></div>
+    </div>
+  </section>
+
+  <!-- T6 VOGAL & TO BE -->
+  <section id="t6" class="tab-content">
+    <div class="card">
+      <h2>🔤 Vogal Final & To Be</h2>
+      <p><b>Vogais:</b> A, E, I, O, U - Toda sílaba tem uma vogal!</p>
+      <input id="vowelAnswer" placeholder="Digite uma vogal">
+      <button class="btn ok small" onclick="checkVowelExercise()">Verificar</button>
+      <hr>
+      <p><b>To Be:</b> I <b>am</b>, You <b>are</b>, He/She <b>is</b></p>
+      <p>Ex: I ___ happy. Qual é?</p>
+      <input id="toBeAnswer" placeholder="am / is / are">
+      <button class="btn ok small" onclick="checkToBe()">Verificar</button>
+    </div>
+  </section>
+
+  <!-- T7 EXERCÍCIOS -->
+  <section id="t7" class="tab-content">
+    <div class="card">
+      <h2>🎯 Exercícios com suas Salvas</h2>
+      <div class="row">
+        <button class="btn ok" onclick="startSavedExercise()">🎯 O que significa?</button>
+        <button class="btn sec" onclick="startListeningExercise()">👂 Ditado - Ouça e digite</button>
+      </div>
+      <div id="exerciseBox"></div>
+    </div>
+  </section>
+
+  <!-- T8 NÍVEL -->
+  <section id="t8" class="tab-content">
+    <div class="card">
+      <h2>📊 Teste de Nível - A1 → B2</h2>
+      <p class="muted">Descubra seu nível em 5 perguntas.</p>
+      <button class="btn ok" onclick="startLevelTest()">▶️ Começar Teste</button>
+      <div id="testBox"></div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
